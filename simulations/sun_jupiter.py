@@ -16,13 +16,23 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from core.two_body import sun_jupiter
-from core.constants import DAY, YEAR, AU
+from core.constants import DAY, YEAR, AU, G, M_SUN, M_JUP
 
 # ── Simulation parameters ─────────────────────────────────────────────────────
-DT          = DAY            # timestep: 1 day
-STEPS_TOTAL = int(12 * YEAR / DAY)   # 12 Jupiter years (~142 Earth years)
-STEPS_PER_FRAME = 50         # advance 50 days per animation frame
+DT          = DAY
 
+# Calculate orbital period from Kepler's Third Law: T = 2π √(a³/μ)
+a       = 5.2044 * AU                        # Jupiter's semi-major axis
+mu      = G * (M_SUN + M_JUP)               # standard gravitational parameter
+T_orbit = 2 * np.pi * np.sqrt(a**3 / mu)    # orbital period in seconds
+T_years = T_orbit / YEAR                     # convert to years
+
+print(f"Computed orbital period : {T_years:.4f} years")
+print(f"                        = {T_orbit/DAY:.1f} days")
+print(f"Animation will stop after one complete orbit.")
+
+STEPS_TOTAL     = int(T_orbit / DAY)        # exact number of days per orbit
+STEPS_PER_FRAME = 50
 # ── Initialise system ─────────────────────────────────────────────────────────
 sys_obj = sun_jupiter(dt=DT)
 E0 = sys_obj.total_energy()
@@ -152,7 +162,7 @@ def update(frame):
 frames = STEPS_TOTAL // STEPS_PER_FRAME
 ani = animation.FuncAnimation(
     fig, update, frames=frames,
-    init_func=init, interval=20, blit=True
+    init_func=init, interval=20, blit=False, repeat=False
 )
 
 plt.show()
